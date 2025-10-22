@@ -3,9 +3,8 @@
 > This page explains the “dispatch” schema ER diagram and how the main tables connect.  
 > Use it as a reference when reading/writing queries around documents, lines, stock cards, and reference data.
 
-![Dispatch ER diagram](
-<img width="2151" height="1015" alt="era-dispatch" src="https://github.com/user-attachments/assets/8cad7618-d72f-4b8d-9490-9869e587221d" />
-)
+![Dispatch ER diagram](https://github.com/user-attachments/assets/8cad7618-d72f-4b8d-9490-9869e587221d)
+
 
 ---
 
