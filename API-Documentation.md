@@ -96,5 +96,3 @@ Add this header to protected endpoints:
 ```
 Authorization: Bearer <token>
 ```
-
----
