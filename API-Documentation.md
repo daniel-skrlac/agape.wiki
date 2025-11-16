@@ -80,9 +80,7 @@
     "userId": 1,
     "username": "dskrlac",
     "name": "Daniel Škrlac",
-    "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9...",
-    "tokenType": "Bearer",
-    "expiresIn": 86400
+    "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9..."
   }
 }
 ```
