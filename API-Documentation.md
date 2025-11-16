@@ -56,7 +56,7 @@
 ```json
 {
   "username": "dskrlac",
-  "password": "DSkrlac-2805"
+  "password": "2805"
 }
 ```
 
