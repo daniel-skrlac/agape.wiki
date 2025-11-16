@@ -1,5 +1,3 @@
-# Dispatch Database Structure - ER Diagram Guide
-
 > This page explains the “dispatch” schema ER diagram and how the main tables connect.  
 > Use it as a reference when reading/writing queries around documents, lines, stock cards, and reference data.
 
