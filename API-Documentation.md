@@ -243,7 +243,302 @@ Accept: application/json
   "message": "Partner 9999 not found.",
   "statusCode": 404
 }
+```
+```markdown
+# Dispatch Note API
+
+All endpoints require authentication.  
+Include:
 
 ```
+Authorization: Bearer <token>
+```
 
+---
+
+# Search Dispatch Notes
+
+### GET `/api/v1/dispatch-note`
+**Auth required:** Yes  
+**Body:** None  
+**Accepts:** Query parameters
+
+---
+
+## Query Parameters
+
+| Param      | Type      | Required | Default | Description                                                             |
+|------------|-----------|----------|---------|-------------------------------------------------------------------------|
+| documentId | number    | yes      | —       | SD_GLAVA.DOKUMENT_ID (logical document slot)                            |
+| createdBy  | number    | no       | —       | SD_GLAVA.IZRADIO                                                        |
+| partnerId  | number    | no       | —       | SD_GLAVA.PARTNER_ID                                                     |
+| dateFrom   | date      | no       | —       | SD_GLAVA.DATUM_DOKUMENTA >=                                             |
+| dateTo     | date      | no       | —       | SD_GLAVA.DATUM_DOKUMENTA <=                                             |
+| page       | number    | no       | 0       | Page index                                                              |
+| size       | number    | no       | 10      | Page size                                                               |
+
+---
+
+## Example Request
+
+```
+GET /api/v1/dispatch-note?documentId=3&page=0&size=10
+Authorization: Bearer <token>
+```
+
+---
+
+## Successful Response (200)
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "statusCode": 200,
+  "data": {
+    "items": [
+      {
+        "id": 55121,
+        "documentId": 3,
+        "documentNumber": "3-0001521/2025",
+        "documentDate": "2025-01-10",
+        "partnerId": 2025,
+        "partnerName": "Adim Ramadani",
+        "createdBy": 1,
+        "status": "POSTED"
+      }
+    ],
+    "page": 0,
+    "size": 10,
+    "total": 257
+  }
+}
+```
+
+---
+
+# Get One Dispatch Note
+
+### GET `/api/v1/dispatch-note/{id}`
+
+---
+
+## Path Parameter
+
+| Field | Type   | Required | Description                               |
+|-------|--------|----------|-------------------------------------------|
+| id    | number | yes      | ID of dispatch note (SD_GLAVA.SD_ID)      |
+
+---
+
+## Successful Response (200)
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "statusCode": 200,
+  "data": {
+    "id": 55121,
+    "documentId": 3,
+    "documentNumber": "3-0001521/2025",
+    "documentDate": "2025-01-10",
+    "partnerId": 2025,
+    "partnerName": "Adim Ramadani",
+    "createdBy": 1,
+    "status": "POSTED",
+    "items": [
+      {
+        "itemId": 221,
+        "quantity": 5.0,
+        "nameId": 18,
+        "unitOfMeasureId": 2,
+        "valueAddedTaxId": 1
+      }
+    ]
+  }
+}
+```
+
+---
+
+# Create (Book) a Dispatch Note
+
+### POST `/api/v1/dispatch-note`
+**Auth required:** Yes  
+**Body:** JSON
+
+---
+
+## Request Body
+
+```json
+{
+  "documentId": 3,
+  "documentDate": "2025-01-15",
+  "partnerId": 2025,
+  "draft": false,
+  "items": [
+    { "itemId": 551, "quantity": 2 },
+    { "itemId": 221, "quantity": 5 }
+  ]
+}
+```
+
+### Fields
+
+| Field        | Type      | Required | Description                                                              |
+|--------------|-----------|----------|--------------------------------------------------------------------------|
+| documentId   | number    | yes      | Logical document slot (SD_GLAVA.DOKUMENT_ID)                             |
+| documentDate | date      | no       | If missing → Oracle trigger assigns                                      |
+| partnerId    | number    | yes      | FK → PARTNERI.PARTNER_ID                                                 |
+| draft        | boolean   | no       | `true` = save as DRAFT, `false` = POST immediately                        |
+| items        | array     | yes      | At least one line                                                        |
+| items[].itemId | number  | yes      | Item (ARTIKL_ID)                                                         |
+| items[].quantity | number| yes (>0) | Quantity                                                                 |
+
+---
+
+## Successful Response (200)
+
+```json
+{
+  "success": true,
+  "message": "Dispatch note booked (POSTED).",
+  "statusCode": 200,
+  "data": {
+    "id": 55130,
+    "documentId": 3,
+    "documentNumber": "3-0001529/2025",
+    "documentDate": "2025-01-15",
+    "partnerId": 2025,
+    "status": "POSTED"
+  }
+}
+```
+
+---
+
+# Bulk Create Dispatch Notes
+
+### POST `/api/v1/dispatch-note/bulk`
+**Auth required:** Yes  
+**Body:** JSON array
+
+---
+
+## Example Request
+
+```json
+[
+  {
+    "documentId": 3,
+    "partnerId": 2025,
+    "draft": false,
+    "items": [
+      { "itemId": 551, "quantity": 2 }
+    ]
+  },
+  {
+    "documentId": 3,
+    "partnerId": 1556,
+    "draft": true,
+    "items": [
+      { "itemId": 221, "quantity": 1 }
+    ]
+  }
+]
+```
+
+---
+
+## Example Response (200)
+
+```json
+{
+  "success": true,
+  "message": "Bulk dispatch processed.",
+  "statusCode": 200,
+  "data": [
+    {
+      "id": 55131,
+      "documentId": 3,
+      "documentNumber": "3-0001530/2025",
+      "status": "POSTED"
+    },
+    {
+      "id": 55132,
+      "documentId": 3,
+      "documentNumber": "3-0001531/2025",
+      "status": "DRAFT"
+    }
+  ]
+}
+```
+
+---
+
+# Update Dispatch Note (Draft or Cancel)
+
+### PUT `/api/v1/dispatch-note/{id}`
+**Auth required:** Yes  
+**Body:** JSON
+
+---
+
+## Request Body (Editing Draft)
+
+```json
+{
+  "partnerId": 2025,
+  "overrideNote": "Corrected quantities",
+  "items": [
+    { "itemId": 551, "quantity": 3 },
+    { "itemId": 221, "quantity": 2 }
+  ]
+}
+```
+
+---
+
+## Request Body (Cancel Posted Dispatch)
+
+```json
+{
+  "cancel": true,
+  "cancelReason": "Wrong customer"
+}
+```
+
+---
+
+## Successful Response — Updated Draft
+
+```json
+{
+  "success": true,
+  "message": "Draft dispatch updated.",
+  "statusCode": 200,
+  "data": {
+    "id": 55121,
+    "status": "DRAFT"
+  }
+}
+```
+
+---
+
+## Successful Response — Cancelled
+
+```json
+{
+  "success": true,
+  "message": "Dispatch cancelled.",
+  "statusCode": 200,
+  "data": {
+    "id": 55121,
+    "status": "CANCELLED"
+  }
+}
+```
 
